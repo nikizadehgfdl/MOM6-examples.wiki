@@ -1,27 +1,12 @@
 These are notes on how to build/run on anl theta
 ```
 cd MOM6-examples
+#Credits to Tom Robinson for the theta-intel_avx.mk and env.cshrc
+#cp ~trobinso/warsaw/build_avx512_intel17/intel.mk.avx src/mkmf/templates/theta-intel_avx.mk
+#cp ~trobinso/warsaw/build_avx512_intel17/env.cshrc src/mkmf/templates/theta-intel17.envs
+
+source src/mkmf/templates/theta-intel17.envs
 mkdir -p build/theta.intel17-xCORE-AVX-I/shared/prod-openmp
-
-#cp ~trobinso/warsaw/build_avx512_intel17/env.cshrc  build/theta.intel17-xCORE-AVX-I/env
-cat build/theta.intel17-xCORE-AVX-I/env
- module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray
- module unload cray-netcdf cray-hdf5
- module load PrgEnv-intel/6.0.4
- module swap intel intel/17.0.4.196
- module load cray-hdf5/1.10.0
- module load cray-netcdf/4.4.1.1.3
-
- setenv KMP_STACKSIZE 512m
- setenv NC_BLKSZ 1M
- setenv F_UFMTENDIAN big
- setenv KMP_STACKSIZE 512m
- setenv NC_BLKSZ 1M
- setenv OMP_SCHEDULE "static,1"
-
-source build/theta.intel17-xCORE-AVX-I/env
-
-cp ~trobinso/warsaw/build_avx512_intel17/intel.mk.avx src/mkmf/templates/theta-intel_avx.mk
 
 (cd build/theta.intel17-xCORE-AVX-I/shared/prod-openmp ; rm -f path_names; \
 ../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
