@@ -43,17 +43,35 @@ aprun -j1 -d 1 -n 16 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-ex
 
  aprun -j1 -d 2 -n 16 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n16d2
 
+aprun -j1 -d 2 -n 32 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n32d2
+
 #4 threads
 aprun -j1 -d 4 -n 8 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n8d4
-apsched: request exceeds max nodes, alloc
-
-aprun -j1 -d 4 -n 4 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n8d4
-apsched: request exceeds max nodes, alloc
 
 
 ```
 
-So, what is the meaning of -d? What's a node on theta? How many cores, .... 
+Threads hurt!
+
+```
+stdout.theta.intel17-xCORE-AVX-I.n8d2:Main loop                           171.793977    
+stdout.theta.intel17-xCORE-AVX-I.n8d4:Main loop                           111.048515   
+stdout.theta.intel17-xCORE-AVX-I.n8d8:Main loop                            84.364873   
+
+stdout.theta.intel17-xCORE-AVX-I.n16d1:Main loop                            65.585798   
+stdout.theta.intel17-xCORE-AVX-I.n16d2:Main loop                           111.969817   
+stdout.theta.intel17-xCORE-AVX-I.n16d4:Main loop                            73.675250    
+stdout.theta.intel17-xCORE-AVX-I.n16d8:Main loop                            99.7  
+
+stdout.theta.intel17-xCORE-AVX-I.n32d1:Main loop                            37.449140  
+stdout.theta.intel17-xCORE-AVX-I.n32d2:Main loop                            77.176241   
+stdout.theta.intel17-xCORE-AVX-I.n32d4:Main loop                            75.316393   
+
+stdout.theta.intel17-xCORE-AVX-I.n64d1:Main loop                            21.228088   
+stdout.theta.intel17-xCORE-AVX-I.n64d2:Main loop                            68.104527   
+
+stdout.theta.intel17-xCORE-AVX-I.n128d1:Main loop                            13.439256 
+```
 
 
 
