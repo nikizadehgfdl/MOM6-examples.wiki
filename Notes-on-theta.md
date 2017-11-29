@@ -1,4 +1,7 @@
 These are notes on how to build/run on anl theta
+
+### ocean solo runs
+
 ```
 cd MOM6-examples
 #Credits to Tom Robinson for the theta-intel_avx.mk and env.cshrc
@@ -12,6 +15,8 @@ mkdir -p build/theta.intel17-xCORE-AVX-I/shared/prod-openmp
 ../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
 ../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
 make NETCDF=3 PROD=1 OPENMP=1 libfms.a)
+
+mkdir -p build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp
 
 (cd build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp ; rm -f path_names; \
 ../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
@@ -83,5 +88,63 @@ cd /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_
 mkdir RESTART
  aprun -n 16 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n16d1
 
+```
+### Ocean-Ice runs
+```
+cd MOM6-examples
+#Credits to Tom Robinson for the theta-intel_avx.mk and env.cshrc
+#cp ~trobinso/warsaw/build_avx512_intel17/intel.mk.avx src/mkmf/templates/theta-intel_avx.mk
+#cp ~trobinso/warsaw/build_avx512_intel17/env.cshrc src/mkmf/templates/theta-intel17.envs
+
+source src/mkmf/templates/theta-intel17.envs
+mkdir -p build/theta.intel17-xCORE-AVX-I/shared/prod-openmp
+
+(cd build/theta.intel17-xCORE-AVX-I/shared/prod-openmp ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
+make NETCDF=3 PROD=1 OPENMP=1 libfms.a)
+
+mkdir -p build/theta.intel17-xCORE-AVX-I/ocean_ice/prod-openmp
+
+(cd build/theta.intel17-xCORE-AVX-I/ocean_ice/prod-openmp ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/config_src/{dynamic,coupled_driver} ../../../../src/MOM6/src/{*,*/*}/ ../../../../src/{atmos_null,coupler,land_null,ice_ocean_extras,icebergs,SIS2,FMS/coupler,FMS/include}/ ; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/prod-openmp' -p MOM6 -l '-L../../shared/prod-openmp -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD -Duse_AM3_physics -D_USE_LEGACY_LAND_' path_names ;\
+make NETCDF=3 PROD=1 OPENMP=1 MOM6)
 
 ```
+Run interactive
+
+```
+qsub -I -A Comp_Perf_Workshop -n 8 -t 20
+
+
+cd /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/ice_ocean_SIS2/OM4_025 
+
+aprun -j1 -d 1 -n 256 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_ice/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n256d1  ; mv ocean.stats ocean.stats.theta.intel17-xCORE-AVX-I.n256d1 ;  mv seaice.stats seaice.stats.theta.intel17-xCORE-AVX-I.n256d1
+
+
+aprun -j1 -d 1 -n 512 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_ice/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n512d1.2  ; mv ocean.stats ocean.stats.theta.intel17-xCORE-AVX-I.n512d1 ;  mv seaice.stats seaice.stats.theta.intel17-xCORE-AVX-I.n512d1
+```
+
+Again, OMP threads hurt the performance:
+
+```
+stdout.theta.intel17-xCORE-AVX-I.n256d1:OCN                                 190.192762 
+stdout.theta.intel17-xCORE-AVX-I.n256d2:OCN                                 183.660218  
+stdout.theta.intel17-xCORE-AVX-I.n512d1:OCN                                 101.690581 
+
+
+```
+
+Note, for this executable on theta,  answers do not match for different layouts, but they do match for the same layout with and without threads! This does not happen on gaea with Intel17 and all answers match, so this may be due to the -xCORE-AVX-I compiler option we are using. It's worth trying without that option.
+
+And, for reference, the corresponding timing numbers for the same run on gaea are:
+```
+stdout.gaea_c4.intel17.n256d1:OCN                                  49.359363  
+stdout.gaea_c4.intel17.n256d2:OCN                                  38.785046   
+stdout.gaea_c4.intel17.n512d1:OCN                                  25.152060   
+```
+
+So it seems like core-for-core, gaeac4 is ~4 times faster than theta. 
+
+
