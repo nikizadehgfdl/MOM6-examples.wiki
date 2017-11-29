@@ -59,23 +59,23 @@ aprun -j1 -d 4 -n 8 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-exa
 Threads hurt!
 
 ```
-stdout.theta.intel17-xCORE-AVX-I.n8d2:Main loop                           171.793977    
-stdout.theta.intel17-xCORE-AVX-I.n8d4:Main loop                           111.048515   
-stdout.theta.intel17-xCORE-AVX-I.n8d8:Main loop                            84.364873   
+stdout.theta.intel17-xCORE-AVX-I.n8d2:Main loop     171.793977    
+stdout.theta.intel17-xCORE-AVX-I.n8d4:Main loop     111.048515   
+stdout.theta.intel17-xCORE-AVX-I.n8d8:Main loop      84.364873   
 
-stdout.theta.intel17-xCORE-AVX-I.n16d1:Main loop                            65.585798   
-stdout.theta.intel17-xCORE-AVX-I.n16d2:Main loop                           111.969817   
-stdout.theta.intel17-xCORE-AVX-I.n16d4:Main loop                            73.675250    
-stdout.theta.intel17-xCORE-AVX-I.n16d8:Main loop                            99.7  
+stdout.theta.intel17-xCORE-AVX-I.n16d1:Main loop     65.585798   
+stdout.theta.intel17-xCORE-AVX-I.n16d2:Main loop    111.969817   
+stdout.theta.intel17-xCORE-AVX-I.n16d4:Main loop     73.675250    
+stdout.theta.intel17-xCORE-AVX-I.n16d8:Main loop     99.7  
 
-stdout.theta.intel17-xCORE-AVX-I.n32d1:Main loop                            37.449140  
-stdout.theta.intel17-xCORE-AVX-I.n32d2:Main loop                            77.176241   
-stdout.theta.intel17-xCORE-AVX-I.n32d4:Main loop                            75.316393   
+stdout.theta.intel17-xCORE-AVX-I.n32d1:Main loop     37.449140  
+stdout.theta.intel17-xCORE-AVX-I.n32d2:Main loop     77.176241   
+stdout.theta.intel17-xCORE-AVX-I.n32d4:Main loop     75.316393   
 
-stdout.theta.intel17-xCORE-AVX-I.n64d1:Main loop                            21.228088   
-stdout.theta.intel17-xCORE-AVX-I.n64d2:Main loop                            68.104527   
+stdout.theta.intel17-xCORE-AVX-I.n64d1:Main loop     21.228088   
+stdout.theta.intel17-xCORE-AVX-I.n64d2:Main loop     68.104527   
 
-stdout.theta.intel17-xCORE-AVX-I.n128d1:Main loop                            13.439256 
+stdout.theta.intel17-xCORE-AVX-I.n128d1:Main loop    13.439256 
 ```
 
 
@@ -129,9 +129,9 @@ aprun -j1 -d 1 -n 512 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-e
 Again, OMP threads hurt the performance:
 
 ```
-stdout.theta.intel17-xCORE-AVX-I.n256d1:OCN                                 190.192762 
-stdout.theta.intel17-xCORE-AVX-I.n256d2:OCN                                 183.660218  
-stdout.theta.intel17-xCORE-AVX-I.n512d1:OCN                                 101.690581 
+stdout.theta.intel17-xCORE-AVX-I.n256d1:OCN          190.192762 
+stdout.theta.intel17-xCORE-AVX-I.n256d2:OCN          183.660218  
+stdout.theta.intel17-xCORE-AVX-I.n512d1:OCN          101.690581 
 
 
 ```
@@ -140,9 +140,9 @@ Note, for this executable on theta,  answers do not match for different layouts,
 
 And, for reference, the corresponding timing numbers for the same run on gaea are:
 ```
-stdout.gaea_c4.intel17.n256d1:OCN                                  49.359363  
-stdout.gaea_c4.intel17.n256d2:OCN                                  38.785046   
-stdout.gaea_c4.intel17.n512d1:OCN                                  25.152060   
+stdout.gaea_c4.intel17.n256d1:OCN                     49.359363  
+stdout.gaea_c4.intel17.n256d2:OCN                     38.785046   
+stdout.gaea_c4.intel17.n512d1:OCN                     25.152060   
 ```
 
 So it seems like core-for-core, gaeac4 is ~4 times faster than theta. 
