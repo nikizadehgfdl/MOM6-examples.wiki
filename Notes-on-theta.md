@@ -138,6 +138,14 @@ stdout.theta.intel17-xCORE-AVX-I.n512d1:OCN          101.690581
 
 Note, for this executable on theta,  answers do not match for different layouts, but they do match for the same layout with and without threads! This does not happen on gaea with Intel17 and all answers match, so this may be due to the -xCORE-AVX-I compiler option we are using. It's worth trying without that option.
 
+Removed the -xCORE-AVX-I compiler option (so it is using -msse2 by default just as we do on gaea). But it did not resolve the answer changing issue! (n512d1 still different from n256d1) But removing this option speeds up the model quite a bit! 
+
+```
+stdout.theta-intel17.n256d1:OCN                      134.760683
+stdout.theta-intel17.n256d2:OCN                      126.531905
+stdout.theta-intel17.n512d1:OCN                       74.316869  
+```
+
 And, for reference, the corresponding timing numbers for the same run on gaea are:
 ```
 stdout.gaea_c4.intel17.n256d1:OCN                     49.359363  
@@ -146,5 +154,10 @@ stdout.gaea_c4.intel17.n512d1:OCN                     25.152060
 ```
 
 So it seems like core-for-core, gaeac4 is ~4 times faster than theta. 
+
+A little helper script to facilitate compiling ocean-ice:
+tools/tests/build_script.csh
+
+
 
 
