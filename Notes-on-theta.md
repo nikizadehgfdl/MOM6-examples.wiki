@@ -160,5 +160,23 @@ A little helper script to facilitate compiling ocean-ice:
 tools/tests/build_script.csh
 
 
+It's Dec. 31,2017 19:30 ET, but theta already past midnight Jan. 1, 2018 and does not accept jobs anymore:
 
+```
+ tahvilda@thetalogin6:/lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/ice_ocean_SIS2/OM4_025/64x64> date
+Mon Jan  1 00:28:29 UTC 2018
+tahvilda@thetalogin6:/lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/ice_ocean_SIS2/OM4_025/64x64> qsub runscript.64x64
+Traceback (most recent call last):
+  File "/opt/cobalt/ni_filters/ni-account.filter.py", line 288, in <module>
+    main()
+  File "/opt/cobalt/ni_filters/ni-account.filter.py", line 95, in main
+    project_class = get_project_class(project, resource_name)
+  File "/opt/cobalt/ni_filters/ni-account.filter.py", line 154, in get_project_class
+    proj_class = allocs[0].award_t
+IndexError: list index out of range
+Filter /usr/bin/ni-account.filter failed
+tahvilda@thetalogin6:/lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/ice_ocean_SIS2/OM4_025/64x64
+```
+
+I've been at it for the past two days and got the scaling graph for OM4_025.
 
