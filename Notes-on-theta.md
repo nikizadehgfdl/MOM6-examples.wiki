@@ -180,4 +180,4 @@ tahvilda@thetalogin6:/lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-ex
 
 I've been at it for the past two days and got the scaling graph for OM4_025.
 
-![](file:///home/niki/Downloads/OM4p25_theta.png)
+![OM4p25](file:///home/niki/Downloads/OM4p25_theta.png)
