@@ -13,16 +13,39 @@ mkdir -p build/theta.intel17-xCORE-AVX-I/shared/prod-openmp
 
 (cd build/theta.intel17-xCORE-AVX-I/shared/prod-openmp ; rm -f path_names; \
 ../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
-../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-intel_avx.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
 make NETCDF=3 PROD=1 OPENMP=1 libfms.a)
 
 mkdir -p build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp
 
 (cd build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp ; rm -f path_names; \
 ../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
-../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/prod-openmp' -p MOM6 -l '-L../../shared/prod-openmp -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
+../../../../src/mkmf/bin/mkmf -t ../../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/prod-openmp' -p MOM6 -l '-L../../shared/prod-openmp -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
 make NETCDF=3 PROD=1 OPENMP=1 MOM6)
 
+```
+
+Compile repro with -dynamic -g for tau instrumentation
+```
+source ../src/mkmf/templates/theta-intel17.envs
+mkdir -p build/theta.intel17/shared/repro
+module load tau
+
+(cd build/theta.intel17/shared/repro; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-intel17-tau.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
+make NETCDF=3 REPRO=1 libfms.a)
+
+mkdir -p build/theta.intel17/ocean_only/repro
+(cd build/theta.intel17/ocean_only/repro ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel17-tau.mk -o '-I../../shared/repro' -p MOM6 -l '-L../../shared/repro -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
+make NETCDF=3 REPRO=1 MOM6)
+```
+
+Example of a compile line
+```
+ftn -Duse_libMPI -Duse_netCDF -DSPMD -Duse_LARGEFILE  -fpp -Wp,-w -I/opt/cray/pe/netcdf/4.4.1.1.3/INTEL/16.0/include -I/opt/cray/pe/hdf5/1.10.0/INTEL/15.0//include -I/opt/cray/pe/netcdf/4.4.1.1.3/INTEL/16.0/include -I/opt/cray/pe/hdf5/1.10.0/INTEL/15.0//include -fno-alias -auto -safe-cray-ptr -ftz -assume byterecl -nowarn -sox -align array64byte -i4 -real-size 64 -no-prec-div -no-prec-sqrt -O2 -debug minimal -fp-model source -qoverride-limits -g -dynamic -traceback    -c -I../../../../../src/FMS/include    ../../../../../src/FMS/exchange/xgrid.F90                                               
 ```
 
 Run interactive
