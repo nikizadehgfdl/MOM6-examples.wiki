@@ -20,26 +20,27 @@ mkdir -p build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp
 
 (cd build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp ; rm -f path_names; \
 ../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
-../../../../src/mkmf/bin/mkmf -t ../../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/prod-openmp' -p MOM6 -l '-L../../shared/prod-openmp -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/prod-openmp' -p MOM6 -l '-L../../shared/prod-openmp -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
 make NETCDF=3 PROD=1 OPENMP=1 MOM6)
 
 ```
 
-Compile repro with -dynamic -g for tau instrumentation
+For tau instrumentation  compile with -dynamic -g for  and use theta-intel17-tau.mk 
+
 ```
-source ../src/mkmf/templates/theta-intel17.envs
+#module load tau
+source src/mkmf/templates/theta-intel17.envs
 mkdir -p build/theta.intel17/shared/repro
-module load tau
 
 (cd build/theta.intel17/shared/repro; rm -f path_names; \
 ../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
-../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-intel17-tau.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-intel17.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
 make NETCDF=3 REPRO=1 libfms.a)
 
 mkdir -p build/theta.intel17/ocean_only/repro
 (cd build/theta.intel17/ocean_only/repro ; rm -f path_names; \
 ../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
-../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel17-tau.mk -o '-I../../shared/repro' -p MOM6 -l '-L../../shared/repro -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel17.mk -o '-I../../shared/repro' -p MOM6 -l '-L../../shared/repro -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
 make NETCDF=3 REPRO=1 MOM6)
 ```
 
