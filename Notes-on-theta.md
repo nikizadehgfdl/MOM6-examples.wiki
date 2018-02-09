@@ -132,7 +132,7 @@ make NETCDF=3 REPRO=1 MOM6)
 
 
 
-##Run interactive
+## Run interactive
 
 ```
 qsub -I -A Comp_Perf_Workshop -n 1 -t 20
@@ -145,11 +145,11 @@ aprun -n 16 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.20
 cd /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/ocean_only/benchmark
 mkdir RESTART
 
-#1 thread
+### 1 thread
 
 aprun -j1 -d 1 -n 16 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n16d1
 
-#2 threads
+### 2 threads
 
  aprun -j1 -d 2 -n 8 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n8d2
 
@@ -157,13 +157,13 @@ aprun -j1 -d 1 -n 16 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-ex
 
 aprun -j1 -d 2 -n 32 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n32d2
 
-#4 threads
+### 4 threads
 aprun -j1 -d 4 -n 8 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n8d4
 
 
 ```
 
-###Threads hurt!
+## Threads hurt!
 
 ```
 stdout.theta.intel17-xCORE-AVX-I.n8d2:Main loop     171.793977    
@@ -185,7 +185,7 @@ stdout.theta.intel17-xCORE-AVX-I.n64d2:Main loop     68.104527
 stdout.theta.intel17-xCORE-AVX-I.n128d1:Main loop    13.439256 
 ```
 
-##global_ALE_z
+## global_ALE_z
 
 ```
 cd /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/ocean_only/global_ALE/z
