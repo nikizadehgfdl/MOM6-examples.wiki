@@ -1,10 +1,10 @@
 These are notes on how to build/run on anl theta
 
-### ocean solo runs
+# ocean solo runs
 
 ## Compile
 
-# Intel17
+### Intel17
 ```
 cd MOM6-examples
 #Credits to Tom Robinson for the theta-intel_avx.mk and env.cshrc
@@ -65,30 +65,7 @@ Example of a compile line
 ftn -Duse_libMPI -Duse_netCDF -DSPMD -Duse_LARGEFILE  -fpp -Wp,-w -I/opt/cray/pe/netcdf/4.4.1.1.3/INTEL/16.0/include -I/opt/cray/pe/hdf5/1.10.0/INTEL/15.0//include -I/opt/cray/pe/netcdf/4.4.1.1.3/INTEL/16.0/include -I/opt/cray/pe/hdf5/1.10.0/INTEL/15.0//include -fno-alias -auto -safe-cray-ptr -ftz -assume byterecl -nowarn -sox -align array64byte -i4 -real-size 64 -no-prec-div -no-prec-sqrt -O2 -debug minimal -fp-model source -qoverride-limits -g -dynamic -traceback    -c -I../../../../../src/FMS/include    ../../../../../src/FMS/exchange/xgrid.F90                                               
 ```
 
-# Compile for tau
-```
-module load tau
-module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray
-module unload cray-netcdf cray-hdf5
-module load PrgEnv-intel/6.0.4
-module swap intel intel/17.0.4.196
-module load cray-hdf5/1.10.0
-module load cray-netcdf/4.4.1.1.3
-
-mkdir -p build/theta.intel17/shared/repro.xCORE-AVX-I.tau
-
-(cd build/theta.intel17/shared/repro.xCORE-AVX-I.tau; rm -f path_names; \
-../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
-../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-intel_avx.tau.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
-make NETCDF=3 REPRO=1 libfms.a)
-
-mkdir -p build/theta.intel17/ocean_only/repro.xCORE-AVX-I.tau
-(cd build/theta.intel17/ocean_only/repro.xCORE-AVX-I.tau ; rm -f path_names; \
-../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
-../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.tau.mk -o '-I../../shared/repro.xCORE-AVX-I.tau' -p MOM6 -l '-L../../shared/repro.xCORE-AVX-I.tau -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
-make NETCDF=3 REPRO=1 MOM6)
-```
-# Intel18
+### Intel18
 ```
 module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
 module unload cray-netcdf cray-hdf5
@@ -109,7 +86,7 @@ mkdir -p build/theta.intel18/ocean_only/repro.xCORE-AVX-I
 ../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/repro.xCORE-AVX-I' -p MOM6 -l '-L../../shared/repro.xCORE-AVX-I -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
 make NETCDF=3 REPRO=1 MOM6)
 ```
-# Intel18 with tau
+### Intel18 with tau
 ```
 module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
 module unload cray-netcdf cray-hdf5
@@ -132,7 +109,7 @@ mkdir -p build/theta.intel18/ocean_only/repro.xCORE-AVX-I.tau
 make NETCDF=3 REPRO=1 MOM6)
 ```
 
-# CCE
+### CCE
 ```
 module load PrgEnv-cray/6.0.4
 module load cray-hdf5/1.10.1.1
@@ -186,7 +163,7 @@ aprun -j1 -d 4 -n 8 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-exa
 
 ```
 
-Threads hurt!
+###Threads hurt!
 
 ```
 stdout.theta.intel17-xCORE-AVX-I.n8d2:Main loop     171.793977    
@@ -208,18 +185,34 @@ stdout.theta.intel17-xCORE-AVX-I.n64d2:Main loop     68.104527
 stdout.theta.intel17-xCORE-AVX-I.n128d1:Main loop    13.439256 
 ```
 
-
-
-Most experiments need forcings data
+##global_ALE_z
 
 ```
-
 cd /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/ocean_only/global_ALE/z
 mkdir RESTART
  aprun -n 16 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n16d1
 
 ```
-### Ocean-Ice runs
+### MOM6-solo crashes unless it is compiled with -xCORE-AVX-I ! 
+Here's the stack when it is not compiled with -xCORE-AVX-I :
+```
+forrtl: severe (154): array index out of bounds
+Image              PC                Routine            Line        Source
+MOM6               0000000000B89F9E  mom_shared_initia         583  MOM_shared_initialization.F90
+MOM6               000000000059D06D  mom_fixed_initial         126  MOM_fixed_initialization.F90
+MOM6               000000000090F0C7  mom_mp_initialize        1859  MOM.F90
+MOM6               00000000004D69D4  MAIN__                    287  MOM_driver.F90
+```
+
+This switch causes the following swap in the compilation options, so it seems the model has a problem with the default -xmic-avx512 !? :
+
+```
+ifort: command line warning #10121: overriding '-xmic-avx512' with '-xCORE-AVX-I' 
+```
+
+
+
+# Ocean-Ice runs
 ```
 cd MOM6-examples
 #Credits to Tom Robinson for the theta-intel_avx.mk and env.cshrc
@@ -314,22 +307,6 @@ Thanks fvGFS
 [[images/OM4p25_theta.png]]
 
 
-## MOM6-solo crashes unless it is compiled with -xCORE-AVX-I ! 
-Here's the stack when it is not compiled with -xCORE-AVX-I :
-```
-forrtl: severe (154): array index out of bounds
-Image              PC                Routine            Line        Source
-MOM6               0000000000B89F9E  mom_shared_initia         583  MOM_shared_initialization.F90
-MOM6               000000000059D06D  mom_fixed_initial         126  MOM_fixed_initialization.F90
-MOM6               000000000090F0C7  mom_mp_initialize        1859  MOM.F90
-MOM6               00000000004D69D4  MAIN__                    287  MOM_driver.F90
-```
-
-This switch causes the following swap in the compilation options, so it seems the model has a problem with the default -xmic-avx512 !? :
-
-```
-ifort: command line warning #10121: overriding '-xmic-avx512' with '-xCORE-AVX-I' 
-```
 
 craypat CCE compile with -hlist=a
 
