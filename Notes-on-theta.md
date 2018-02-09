@@ -2,8 +2,9 @@ These are notes on how to build/run on anl theta
 
 ### ocean solo runs
 
-##Compile
+## Compile
 
+# Intel17
 ```
 cd MOM6-examples
 #Credits to Tom Robinson for the theta-intel_avx.mk and env.cshrc
@@ -64,7 +65,7 @@ Example of a compile line
 ftn -Duse_libMPI -Duse_netCDF -DSPMD -Duse_LARGEFILE  -fpp -Wp,-w -I/opt/cray/pe/netcdf/4.4.1.1.3/INTEL/16.0/include -I/opt/cray/pe/hdf5/1.10.0/INTEL/15.0//include -I/opt/cray/pe/netcdf/4.4.1.1.3/INTEL/16.0/include -I/opt/cray/pe/hdf5/1.10.0/INTEL/15.0//include -fno-alias -auto -safe-cray-ptr -ftz -assume byterecl -nowarn -sox -align array64byte -i4 -real-size 64 -no-prec-div -no-prec-sqrt -O2 -debug minimal -fp-model source -qoverride-limits -g -dynamic -traceback    -c -I../../../../../src/FMS/include    ../../../../../src/FMS/exchange/xgrid.F90                                               
 ```
 
-Compile for tau
+# Compile for tau
 ```
 module load tau
 module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray
@@ -87,8 +88,28 @@ mkdir -p build/theta.intel17/ocean_only/repro.xCORE-AVX-I.tau
 ../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.tau.mk -o '-I../../shared/repro.xCORE-AVX-I.tau' -p MOM6 -l '-L../../shared/repro.xCORE-AVX-I.tau -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
 make NETCDF=3 REPRO=1 MOM6)
 ```
+# Intel18
+```
+module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
+module unload cray-netcdf cray-hdf5
+module load PrgEnv-intel/6.0.4
+module load cray-hdf5/1.10.1.1
+module load cray-netcdf/4.4.1.1.6
 
-#Intel18
+mkdir -p build/theta.intel18/shared/repro.xCORE-AVX-I
+
+(cd build/theta.intel18/shared/repro.xCORE-AVX-I; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-intel_avx.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
+make NETCDF=3 REPRO=1 libfms.a)
+
+mkdir -p build/theta.intel18/ocean_only/repro.xCORE-AVX-I
+(cd build/theta.intel18/ocean_only/repro.xCORE-AVX-I ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/repro.xCORE-AVX-I' -p MOM6 -l '-L../../shared/repro.xCORE-AVX-I -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
+make NETCDF=3 REPRO=1 MOM6)
+```
+# Intel18 with tau
 ```
 module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
 module unload cray-netcdf cray-hdf5
@@ -108,6 +129,26 @@ mkdir -p build/theta.intel18/ocean_only/repro.xCORE-AVX-I.tau
 (cd build/theta.intel18/ocean_only/repro.xCORE-AVX-I.tau ; rm -f path_names; \
 ../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
 ../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.tau.mk -o '-I../../shared/repro.xCORE-AVX-I.tau' -p MOM6 -l '-L../../shared/repro.xCORE-AVX-I.tau -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
+make NETCDF=3 REPRO=1 MOM6)
+```
+
+# CCE
+```
+module load PrgEnv-cray/6.0.4
+module load cray-hdf5/1.10.1.1
+module load cray-netcdf/4.4.1.1.6
+
+mkdir -p build/theta.cce8/shared/repro
+
+(cd build/theta.cce8/shared/repro; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-cce.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
+make NETCDF=3 REPRO=1 libfms.a)
+
+mkdir -p build/theta.cce8/ocean_only/repro
+(cd build/theta.cce8/ocean_only/repro ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-cce.mk -o '-I../../shared/repro' -p MOM6 -l '-L../../shared/repro -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
 make NETCDF=3 REPRO=1 MOM6)
 ```
 
