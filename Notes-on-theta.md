@@ -111,6 +111,8 @@ make NETCDF=3 REPRO=1 MOM6)
 
 ### CCE
 ```
+module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
+module unload cray-netcdf cray-hdf5
 module load PrgEnv-cray/6.0.4
 module load cray-hdf5/1.10.1.1
 module load cray-netcdf/4.4.1.1.6
@@ -128,6 +130,54 @@ mkdir -p build/theta.cce8/ocean_only/repro
 ../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-cce.mk -o '-I../../shared/repro' -p MOM6 -l '-L../../shared/repro -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD' path_names ;\
 make NETCDF=3 REPRO=1 MOM6)
 ```
+### CCE with perftools
+```
+module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
+module unload cray-netcdf cray-hdf5
+module load PrgEnv-cray/6.0.4
+module load cray-hdf5/1.10.1.1
+module load cray-netcdf/4.4.1.1.6
+module load perftools
+module unload darshan
+
+mkdir -p build/theta.cce8/shared/repro.perftools
+
+(cd build/theta.cce8/shared/repro.perftools; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-cce.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD -hlist=a" path_names
+make NETCDF=3 REPRO=1 libfms.a)
+
+mkdir -p build/theta.cce8/ocean_only/repro.perftools
+(cd build/theta.cce8/ocean_only/repro.perftools ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-cce.mk -o '-I../../shared/repro.perftools' -p MOM6 -l '-L../../shared/repro.perftools -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD -hlist=a' path_names ;\
+make NETCDF=3 REPRO=1 MOM6 ; pat_build -S MOM6)
+
+```
+### CCE with perftools_lite
+```
+module load PrgEnv-cray/6.0.4
+module load cray-hdf5/1.10.1.1
+module load cray-netcdf/4.4.1.1.6
+module load perftools-lite
+module unload darshan
+
+mkdir -p build/theta.cce8/shared/repro.perftools_lite
+
+(cd build/theta.cce8/shared/repro.perftools_lite; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-cce.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD -hlist=a" path_names
+make NETCDF=3 REPRO=1 libfms.a)
+
+mkdir -p build/theta.cce8/ocean_only/repro.perftools_lite
+(cd build/theta.cce8/ocean_only/repro.perftools ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/{config_src/dynamic,config_src/solo_driver,src/{*,*/*}}/ ; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-cce.mk -o '-I../../shared/repro.perftools_lite' -p MOM6 -l '-L../../shared/repro.perftools_lite -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD -hlist=a' path_names ;\
+make NETCDF=3 REPRO=1 MOM6)
+
+```
+Should say 
+INFO: creating the CrayPat-instrumented executable 'MOM6' (sample_profile) ...OK
 
 
 
