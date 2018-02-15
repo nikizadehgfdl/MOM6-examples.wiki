@@ -110,6 +110,9 @@ make NETCDF=3 REPRO=1 MOM6)
 ```
 
 ### CCE
+
+#### Caution: it seems like cce compiles with openmp by default!
+
 ```
 module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
 module unload cray-netcdf cray-hdf5
