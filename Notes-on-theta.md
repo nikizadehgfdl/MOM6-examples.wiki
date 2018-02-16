@@ -267,14 +267,14 @@ ifort: command line warning #10121: overriding '-xmic-avx512' with '-xCORE-AVX-I
 I removed all existing OMP directives from the code (replaced "!$OMP" with "!NOMP" in all src) and then turning them one by one to see the effect. Here are the MAX clocks (seconds) for a OMP thread runs
 
 |                                         | Ocean  | ALE |
-| ------------------------------------ ---|:------:| ---:|
+| ----------------------------------------|:------:| ---:|
 |ALL NOMP                                 | 43.2   | 3.0 |
 |EOS                                      | 43.2   | 3.0 |
-|EOS+ALE (2    threads)                   | 41.9   | 1.9 |
-|EOS+ALE (2x2h threads)                   | 55.7   | 1.7 |
-|EOS+ALE (4    threads)                   | 40.9   | 1.1 |
-|EOS+ALE (2    threads, not set affinity) | 90.1   | 3.8 |
-|EOS+ALE (2x2h threads, not set affinity) | 153.1  |4.2  |
+|EOS+ALE (2    threads)                  | 41.9   | 1.9 |
+|EOS+ALE (2x2h threads)                  | 55.7   | 1.7 |
+|EOS+ALE (4    threads)                  | 40.9   | 1.1 |
+|EOS+ALE (2    threads not set affinity) | 90.1   | 3.8 |
+|EOS+ALE (2x2h threads not set affinity) | 153.1  |4.2  |
 
 
 ### We have to call set_cpu_affinity() to get anything out of threads!!
