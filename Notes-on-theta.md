@@ -282,6 +282,8 @@ I removed all existing OMP directives from the code (replaced "!$OMP" with "!NOM
 
 
 # Ocean-Ice runs
+## Intel17
+
 ```
 cd MOM6-examples
 #Credits to Tom Robinson for the theta-intel_avx.mk and env.cshrc
@@ -302,6 +304,55 @@ mkdir -p build/theta.intel17-xCORE-AVX-I/ocean_ice/prod-openmp
 ../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/config_src/{dynamic,coupled_driver} ../../../../src/MOM6/src/{*,*/*}/ ../../../../src/{atmos_null,coupler,land_null,ice_ocean_extras,icebergs,SIS2,FMS/coupler,FMS/include}/ ; \
 ../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/prod-openmp' -p MOM6 -l '-L../../shared/prod-openmp -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD -Duse_AM3_physics -D_USE_LEGACY_LAND_' path_names ;\
 make NETCDF=3 PROD=1 OPENMP=1 MOM6)
+
+```
+## Intel18
+
+```
+module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
+module unload cray-netcdf cray-hdf5
+module load PrgEnv-intel/6.0.4
+module load cray-hdf5/1.10.1.1
+module load cray-netcdf/4.4.1.1.6
+
+mkdir -p build/theta.intel18/shared/repro-openmp.xCORE-AVX-I
+
+(cd build/theta.intel18/shared/repro-openmp.xCORE-AVX-I; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-intel_avx.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD" path_names
+make NETCDF=3 REPRO=1 OPENMP=1 libfms.a)
+
+mkdir -p build/theta.intel18/ocean_ice/repro-openmp.xCORE-AVX-I
+
+(cd build/theta.intel18/ocean_ice/repro-openmp.xCORE-AVX-I ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/config_src/{dynamic,coupled_driver} ../../../../src/MOM6/src/{*,*/*}/ ../../../../src/{atmos_null,coupler,land_null,ice_ocean_extras,icebergs,SIS2,FMS/coupler,FMS/include}/ ; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-intel_avx.mk -o '-I../../shared/repro-openmp.xCORE-AVX-I' -p MOM6 -l '-L../../shared/repro-openmp.xCORE-AVX-I -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD -Duse_AM3_physics -D_USE_LEGACY_LAND_' path_names ;\
+make NETCDF=3 PROD=1 OPENMP=1 MOM6)
+
+```
+
+### CCE with perftools
+```
+module unload PrgEnv-pgi PrgEnv-intel PrgEnv-gnu PrgEnv-cray darshan
+module unload cray-netcdf cray-hdf5
+module load PrgEnv-cray/6.0.4
+module load cray-hdf5/1.10.1.1
+module load cray-netcdf/4.4.1.1.6
+module load perftools
+module unload darshan
+
+mkdir -p build/theta.cce8/shared/repro-openmp.perftools
+
+(cd build/theta.cce8/shared/repro-openmp.perftools; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ../../../../src/FMS; \
+../../../../src/mkmf/bin/mkmf    -t ../../../../src/mkmf/templates/theta-cce.mk -p libfms.a -c "-Duse_libMPI -Duse_netCDF -DSPMD -hlist=a" path_names
+make NETCDF=3 REPRO=1 OPENMP=1 libfms.a)
+
+mkdir -p build/theta.cce8/ocean_ice/repro-openmp.perftools
+(cd build/theta.cce8/ocean_ice/repro-openmp.perftools ; rm -f path_names; \
+../../../../src/mkmf/bin/list_paths ./ ../../../../src/MOM6/config_src/{dynamic,coupled_driver} ../../../../src/MOM6/src/{*,*/*}/ ../../../../src/{atmos_null,coupler,land_null,ice_ocean_extras,icebergs,SIS2,FMS/coupler,FMS/include}/ ; \
+../../../../src/mkmf/bin/mkmf -t ../../../../src/mkmf/templates/theta-cce.mk -o '-I../../shared/repro-openmp.perftools' -p MOM6 -l '-L../../shared/repro-openmp.perftools -lfms' -c '-Duse_libMPI -Duse_netCDF -DSPMD -Duse_AM3_physics -D_USE_LEGACY_LAND_' path_names ;\
+make NETCDF=3 REPRO=1 OPENMP=1 MOM6 ; pat_build -S MOM6)
 
 ```
 Run interactive
