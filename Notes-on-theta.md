@@ -242,6 +242,7 @@ stdout.theta.intel17-xCORE-AVX-I.n128d1:Main loop    13.439256
 
 ```
 cd /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/ocean_only/global_ALE/z
+(cd INPUT ; wget ftp://ftp.gfdl.noaa.gov/pub/nnz/global_ALE_z_INPUT.tar.gz ; gunzip global_ALE_z_INPUT.tar.gz ; tar xvf global_ALE_z_INPUT.tar )
 mkdir RESTART
  aprun -n 16 /lus/theta-fs0/projects/Comp_Perf_Workshop/tahvilda/MOM6-examples.2017.10.19_warsaw_201710/build/theta.intel17-xCORE-AVX-I/ocean_only/prod-openmp/MOM6 |& tee stdout.theta.intel17-xCORE-AVX-I.n16d1
 
